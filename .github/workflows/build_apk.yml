@@ -20,21 +20,21 @@ jobs:
       - name: Install system dependencies & Java 17
         run: |
           sudo apt-get update
-          sudo apt-get install -y openjdk-17-jdk zip unzip git autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+          sudo apt-get install -y openjdk-17-jdk zip unzip git autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev patchelf lld
 
-      - name: Install Python & PySide6 Android build dependencies
+      - name: Install Python build dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt buildozer cython jinja2 pkginfo tqdm
-          ANDROID_REQ="$(python -c 'import PySide6, os; print(os.path.join(os.path.dirname(PySide6.__file__), "scripts", "requirements-android.txt"))')"
-          if [ -f "$ANDROID_REQ" ]; then pip install -r "$ANDROID_REQ"; fi
+          pip install --user --upgrade buildozer cython setuptools wheel
 
-      - name: Build Android APK with pyside6-android-deploy
+      - name: Build Android APK with Buildozer
+        env:
+          PATH: /home/runner/.local/bin:/usr/local/bin:/usr/bin:/bin
         run: |
-          pyside6-android-deploy -c pysidedeploy.spec --force
+          buildozer android debug
 
       - name: Upload DYOE.apk artifact
         uses: actions/upload-artifact@v4
         with:
           name: DYOE-Android-APK
-          path: "**/*.apk"
+          path: bin/*.apk
