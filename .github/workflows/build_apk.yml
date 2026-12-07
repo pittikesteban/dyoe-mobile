@@ -27,11 +27,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install --user --upgrade buildozer cython setuptools wheel
 
+      - name: Pre-accept Android SDK & install build-tools 34.0.0
+        env:
+          PATH: /home/runner/.local/bin:/usr/local/bin:/usr/bin:/bin
+        run: |
+          mkdir -p /home/runner/.buildozer/android/platform/android-sdk
+          yes | buildozer android debug || true
+          SDKMANAGER=$(find /home/runner/.buildozer/android/platform/android-sdk -name "sdkmanager" 2>/dev/null | head -n 1)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root=/home/runner/.buildozer/android/platform/android-sdk "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          fi
+
       - name: Build Android APK with Buildozer
         env:
           PATH: /home/runner/.local/bin:/usr/local/bin:/usr/bin:/bin
         run: |
-          buildozer android debug
+          yes | buildozer android debug
 
       - name: Upload DYOE.apk artifact
         uses: actions/upload-artifact@v4
